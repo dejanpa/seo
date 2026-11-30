@@ -49,6 +49,11 @@ import {
 } from "@/server/lib/dataforseo/serp";
 import { fetchLighthouseResult } from "@/server/lib/dataforseo/lighthouse";
 import {
+  fetchBusinessListingsByDomain,
+  fetchDomainIntersection,
+  fetchWhoisOverview,
+} from "@/server/lib/dataforseo/competitor-analysis";
+import {
   fetchLlmAggregatedMetrics,
   fetchLlmCrossAggregatedMetrics,
   fetchLlmMentionsSearch,
@@ -127,6 +132,9 @@ const LIGHTHOUSE_LIVE_USD = 0.005;
 // upstream's measured table: generous bounds until id_list calibrates them.
 const GOOGLE_TRENDS_LIVE_USD = 0.02;
 const AUTOCOMPLETE_LIVE_USD = 0.006;
+// Whois overview: sample bills read $0.102 for two rows.
+const WHOIS_TASK_USD = 0.1;
+const WHOIS_ROW_USD = 0.001;
 
 // AI Optimization (dataforseo.com/pricing/ai-optimization/llm-mentions):
 // $0.1 per request + $0.001 per row on every llm_mentions endpoint.
@@ -315,6 +323,20 @@ export const dataforseoPricing = {
     ),
     serpCompetitors: priced(fetchSerpCompetitors, (input) =>
       labsUsd(input.limit),
+    ),
+  },
+  competitorAnalysis: {
+    businessListingsByDomain: priced(
+      fetchBusinessListingsByDomain,
+      (input) =>
+        BUSINESS_LISTINGS_TASK_USD + input.limit * BUSINESS_LISTINGS_ROW_USD,
+    ),
+    domainIntersection: priced(fetchDomainIntersection, (input) =>
+      backlinksUsd(input.limit),
+    ),
+    whoisOverview: priced(
+      fetchWhoisOverview,
+      (input) => WHOIS_TASK_USD + input.domains.length * WHOIS_ROW_USD,
     ),
   },
   lighthouse: {

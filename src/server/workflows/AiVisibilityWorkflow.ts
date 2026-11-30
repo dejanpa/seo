@@ -16,12 +16,15 @@ import {
 } from "@/server/features/ai-visibility/services/aiVisibilityCollection";
 import { runAiResearchSetup } from "@/server/features/ai-visibility/services/aiResearchKeywords";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
+import type { CompetitorAnalysisJob } from "@/server/features/competitor-analysis/CompetitorAnalysisService";
 
 // One binding serves answer collection runs and the one-time research setup,
 // so setup needs no new workflow infrastructure.
 type AiVisibilityPayload = (
   | { runId: string }
   | { setupProjectId: string; runSeededTracking?: boolean }
+  // Fork-only: the competitor analysis (see competitorAnalysisSteps.ts).
+  | { competitorAnalysis: CompetitorAnalysisJob }
 ) & {
   customer: BillingCustomerContext;
 };
@@ -62,6 +65,16 @@ export class AiVisibilityWorkflow extends WorkflowEntrypoint<
 > {
   async run(event: WorkflowEvent<AiVisibilityPayload>, step: WorkflowStep) {
     const { payload } = event;
+    if ("competitorAnalysis" in payload) {
+      // Loaded on demand so AI visibility runs don't pull in the analysis.
+      const { runCompetitorAnalysis } =
+        await import("./competitorAnalysisSteps");
+      return runCompetitorAnalysis(
+        step,
+        payload.competitorAnalysis,
+        payload.customer,
+      );
+    }
     if ("setupProjectId" in payload)
       // No retries: each attempt is a paid model call. The user can retry.
       return pgStep(

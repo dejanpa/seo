@@ -70,6 +70,11 @@ declare namespace Cloudflare {
       (
         | { runId: string }
         | { setupProjectId: string; runSeededTracking?: boolean }
+        | {
+            // Inline import preserves the ambient Env augmentation.
+            // oxlint-disable-next-line typescript-eslint/consistent-type-imports
+            competitorAnalysis: import("./server/features/competitor-analysis/CompetitorAnalysisService").CompetitorAnalysisJob;
+          }
       ) & {
         customer: {
           organizationId: string;

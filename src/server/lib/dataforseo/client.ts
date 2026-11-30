@@ -65,6 +65,11 @@ import {
 } from "@/server/lib/dataforseo/serp";
 import { fetchLighthouseResult } from "@/server/lib/dataforseo/lighthouse";
 import {
+  fetchBusinessListingsByDomain,
+  fetchDomainIntersection,
+  fetchWhoisOverview,
+} from "@/server/lib/dataforseo/competitor-analysis";
+import {
   fetchLlmAggregatedMetrics,
   fetchLlmCrossAggregatedMetrics,
   fetchLlmMentionsSearch,
@@ -331,6 +336,27 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
         fetchSerpCompetitors,
         dataforseoPricing.labs.serpCompetitors,
         "keyword_research",
+      ),
+    },
+    // Fork-only endpoints of the competitor analysis.
+    competitorAnalysis: {
+      businessListingsByDomain: meter(
+        customer,
+        fetchBusinessListingsByDomain,
+        dataforseoPricing.competitorAnalysis.businessListingsByDomain,
+        "local_seo",
+      ),
+      domainIntersection: meter(
+        customer,
+        fetchDomainIntersection,
+        dataforseoPricing.competitorAnalysis.domainIntersection,
+        "backlinks",
+      ),
+      whoisOverview: meter(
+        customer,
+        fetchWhoisOverview,
+        dataforseoPricing.competitorAnalysis.whoisOverview,
+        "domain_overview",
       ),
     },
     lighthouse: {

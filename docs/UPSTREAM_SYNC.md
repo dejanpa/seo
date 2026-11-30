@@ -17,15 +17,18 @@ git merge origin/main
 Most of the fork lives in files upstream does not have, so conflicts come from
 the few places where it has to touch upstream files:
 
-| Upstream file                                                                         | What the fork adds                                                                                          |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `src/server/billing/subscription.ts`                                                  | Replaced by a dispatcher. Upstream's version lives on in `autumn-subscription.ts`: take their change there. |
-| `src/server/billing/billing-account.ts`, `src/server/workflows/RankCheckWorkflow.ts`  | Read the local provider when `BILLING_PROVIDER=local`.                                                      |
-| `src/server/lib/dataforseo/client.ts`, `pricing.ts`                                   | A credit feature on every entry (the value upstream derives from the path) and the fork's seven endpoints.  |
-| `src/lib/auth-config.ts`, `src/lib/auth.ts`                                           | The Better Auth `admin()` plugin and the sign-in log hook.                                                  |
-| `src/client/features/integrations/GoogleConnectionCard.tsx`, `src/routes/_app/ai.tsx` | Plan locks.                                                                                                 |
-| `src/client/features/keywords/page/*`, `.../state/useKeywordResearchController.ts`    | The keyword panels, search plan and PDF button.                                                             |
-| Anything user-facing that says "OpenSEO"                                              | `PRODUCT_NAME` from `src/shared/brand.ts`.                                                                  |
+| Upstream file                                                                             | What the fork adds                                                                                          |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/server/billing/subscription.ts`                                                      | Replaced by a dispatcher. Upstream's version lives on in `autumn-subscription.ts`: take their change there. |
+| `src/server/billing/billing-account.ts`, `src/server/workflows/RankCheckWorkflow.ts`      | Read the local provider when `BILLING_PROVIDER=local`.                                                      |
+| `src/server/lib/dataforseo/client.ts`, `pricing.ts`                                       | A credit feature on every entry (the value upstream derives from the path) and the fork's ten endpoints.    |
+| `src/lib/auth-config.ts`, `src/lib/auth.ts`                                               | The Better Auth `admin()` plugin and the sign-in log hook.                                                  |
+| `src/client/features/integrations/GoogleConnectionCard.tsx`, `src/routes/_app/ai.tsx`     | Plan locks.                                                                                                 |
+| `src/client/features/keywords/page/*`, `.../state/useKeywordResearchController.ts`        | The keyword panels, search plan and PDF button.                                                             |
+| `src/server/workflows/AiVisibilityWorkflow.ts`, `src/env.d.ts`                            | The competitor analysis payload, dispatched to `competitorAnalysisSteps.ts` (it shares the binding).        |
+| `src/db/schema.ts`, `src/db/pg/schema.ts`, `src/db/d1/schema.ts`, `schema-parity.test.ts` | The `competitor_analysis_runs` table (migrations sqlite 0057, pg 0035).                                     |
+| `src/client/navigation/items.ts`                                                          | The "Konkurencija" item under Research.                                                                     |
+| Anything user-facing that says "OpenSEO"                                                  | `PRODUCT_NAME` from `src/shared/brand.ts`.                                                                  |
 
 After resolving:
 

@@ -246,6 +246,13 @@
       "when": 1791755956586,
       "tag": "0034_user_login_events",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796078841413,
+      "tag": "0035_competitor_analysis_runs",
+      "breakpoints": true
     }
   ]
 }
