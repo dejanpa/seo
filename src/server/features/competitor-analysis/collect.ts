@@ -14,7 +14,7 @@ import type {
   SerpState,
   TargetSite,
 } from "./types";
-import { num, record, str } from "./values";
+import { num, paidGate, record, str } from "./values";
 
 // Steps 1 and 2 of the paid half: the keyword set, the rivals and the live
 // results page. Every DataForSEO call goes through the metered client, so it
@@ -220,21 +220,26 @@ export async function readSerp(
   const client = createDataforseoClient(customer);
   const { primary, matrix } = rivals;
   const roots = [input.site, ...matrix.rivals.map((r) => r.root)];
+  const gate = paidGate(3);
   const [serp, ...ranked] = await Promise.allSettled([
-    client.serp.live({
-      keyword: primary,
-      locationCode: input.locationCode,
-      languageCode: input.languageCode,
-      depth: 20,
-    }),
-    ...roots.map((root) =>
-      client.domain.rankedKeywords({
-        target: root,
+    gate(() =>
+      client.serp.live({
+        keyword: primary,
         locationCode: input.locationCode,
         languageCode: input.languageCode,
-        limit: 1,
-        filters: [["keyword_data.keyword", "=", primary]],
+        depth: 20,
       }),
+    ),
+    ...roots.map((root) =>
+      gate(() =>
+        client.domain.rankedKeywords({
+          target: root,
+          locationCode: input.locationCode,
+          languageCode: input.languageCode,
+          limit: 1,
+          filters: [["keyword_data.keyword", "=", primary]],
+        }),
+      ),
     ),
   ]);
   if (serp.status === "rejected") throw serp.reason;
@@ -245,16 +250,25 @@ export async function readSerp(
   const localPack: LocalPackEntry[] = [];
   for (const item of serp.value) {
     if (item.type === "organic") {
-      if (!item.url || item.rank_group == null) continue;
-      const root = rootOfUrl(item.url);
+      // No domain: a google.com/goto result whose breadcrumb names no site.
+      if (!item.url || !item.domain || item.rank_group == null) continue;
+      const root = rootDomain(item.domain);
       const kind = kindOf(root);
+      // A google.com/goto link hides the page: link the site, and read the
+      // breadcrumb ("https://jysk.rs › Spavaća soba › Dušeci") as its path.
+      const wrapped = rootOfUrl(item.url) !== root;
+      const url = wrapped ? `https://${item.domain}/` : item.url;
+      const crumbs = (item.breadcrumb ?? "").split("›").slice(1);
+      const pagePath = wrapped
+        ? `${url}${crumbs.map((c) => c.trim()).join("/")}`
+        : url;
       rows.push({
         position: item.rank_group,
-        url: item.url,
+        url,
         root,
         kind,
         title: item.title ?? null,
-        pageType: guessPageType(item.url, kind, item.title ?? ""),
+        pageType: guessPageType(pagePath, kind, item.title ?? ""),
       });
       continue;
     }

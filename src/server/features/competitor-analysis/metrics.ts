@@ -12,7 +12,7 @@ import type {
   SerpState,
   SiteMetrics,
 } from "./types";
-import { num, record, str } from "./values";
+import { num, paidGate, record, str } from "./values";
 
 // Step 3 of the paid half: authority, traffic, speed, Business Profile and AI
 // numbers for every compared site, through the metered DataForSEO client.
@@ -72,10 +72,11 @@ export async function collectMetrics(
   const roots = sites.map((s) => s.root);
   const missing = new Set<string>();
   let calls = 0;
+  const gate = paidGate(3);
   const attempt = async <T>(name: string, run: () => Promise<T>) => {
     calls++;
     try {
-      return await run();
+      return await gate(run);
     } catch (error) {
       console.warn(`[competitor-analysis] ${name} failed:`, error);
       missing.add(name);
